@@ -1,0 +1,25 @@
+PROCUREMENT POLICY v3.2
+
+Price Variance Policy
+
+Invoices must be compared against the approved purchase order before payment.
+
+A price variance of up to 2% may be accepted when the invoice otherwise matches the purchase order and goods received.
+
+A price variance greater than 2% requires procurement review.
+
+A price variance greater than 5% requires procurement manager approval before payment.
+
+Any invoice with a material pricing discrepancy must not be automatically approved.
+
+Quantity Policy
+
+An invoice must not be approved for quantities greater than the quantity confirmed as received.
+
+If the invoiced quantity exceeds the received quantity, payment must be placed on hold until the discrepancy is resolved.
+
+Duplicate Invoice Policy
+
+Invoices that appear to duplicate a previously submitted invoice must be placed on hold.
+
+The accounts payable team must verify the invoice number, supplier, purchase order, amount, and line items before payment.

@@ -192,3 +192,16 @@ def analyze_invoice(invoice_number: str):
 
     finally:
         db.close()
+
+def search_procurement_knowledge(query: str):
+    from backend.services.knowledge_base import search_knowledge
+
+    results = search_knowledge(
+        query=query,
+        top_k=3,
+    )
+
+    return {
+        "query": query,
+        "results": results,
+    }

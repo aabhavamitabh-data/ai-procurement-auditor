@@ -1,4 +1,5 @@
 from fastapi import FastAPI, HTTPException
+from backend.agent.agent import investigate_invoice
 
 from backend.database import SessionLocal
 from backend.models import Invoice, PurchaseOrder, GoodsReceived
@@ -57,3 +58,13 @@ def analyze_invoice_endpoint(invoice_number: str):
 
     finally:
         db.close() 
+@app.get("/agent/investigate/{invoice_number}")
+def investigate_invoice_endpoint(invoice_number: str):
+
+    result = investigate_invoice(invoice_number)
+
+    return {
+        "invoice_number": invoice_number,
+        "agent_response": result,
+    }
+ 

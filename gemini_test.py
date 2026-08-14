@@ -1,0 +1,23 @@
+import os
+
+from dotenv import load_dotenv
+from google import genai
+
+
+load_dotenv()
+
+project_id = os.getenv("GOOGLE_CLOUD_PROJECT")
+location = os.getenv("GOOGLE_CLOUD_LOCATION")
+
+client = genai.Client(
+    vertexai=True,
+    project=project_id,
+    location=location,
+)
+
+response = client.models.generate_content(
+    model="gemini-2.5-flash",
+    contents="Say hello and confirm that you are connected to my AI Procurement Auditor project.",
+)
+
+print(response.text)

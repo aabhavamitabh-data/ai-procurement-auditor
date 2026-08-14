@@ -1,0 +1,31 @@
+PROCUREMENT APPROVAL MATRIX
+
+Invoice approval rules:
+
+LOW RISK
+- No material discrepancies
+- No duplicate indicators
+- Invoice matches PO and goods received
+
+→ Accounts Payable may proceed according to normal workflow.
+
+MEDIUM RISK
+- Price variance between 2% and 5%
+- Minor documentation discrepancy
+
+→ Procurement analyst review required.
+
+HIGH RISK
+- Price variance greater than 5%
+- Invoice quantity exceeds goods received
+- Possible duplicate invoice
+- Supplier contract violation
+
+→ Procurement manager review required.
+
+CRITICAL
+- Strong evidence of duplicate payment
+- Significant financial discrepancy
+- Suspected fraudulent documentation
+
+→ Payment must be placed on hold and escalated to the appropriate finance/procurement authority.
