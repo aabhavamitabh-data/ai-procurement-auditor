@@ -1,0 +1,128 @@
+from sqlalchemy import Column, Integer, String, Float, ForeignKey
+from sqlalchemy.orm import relationship
+from backend.database import Base
+
+
+class Supplier(Base):
+    __tablename__ = "suppliers"
+
+    id = Column(Integer, primary_key=True, index=True)
+    supplier_code = Column(String, unique=True, nullable=False)
+    name = Column(String, nullable=False)
+    category = Column(String)
+    payment_terms = Column(String)
+    status = Column(String, default="active")
+
+
+class PurchaseOrder(Base):
+    __tablename__ = "purchase_orders"
+
+    id = Column(Integer, primary_key=True, index=True)
+    po_number = Column(String, unique=True, nullable=False)
+    supplier_id = Column(Integer, ForeignKey("suppliers.id"), nullable=False)
+    order_date = Column(String, nullable=False)
+    status = Column(String, default="open")
+    total_amount = Column(Float, nullable=False)
+
+    items = relationship(
+        "PurchaseOrderItem",
+        back_populates="purchase_order",
+        cascade="all, delete-orphan"
+    )
+
+
+class PurchaseOrderItem(Base):
+    __tablename__ = "purchase_order_items"
+
+    id = Column(Integer, primary_key=True, index=True)
+    purchase_order_id = Column(
+        Integer,
+        ForeignKey("purchase_orders.id"),
+        nullable=False
+    )
+    description = Column(String, nullable=False)
+    quantity = Column(Float, nullable=False)
+    unit_price = Column(Float, nullable=False)
+
+    purchase_order = relationship(
+        "PurchaseOrder",
+        back_populates="items"
+    )
+
+class GoodsReceived(Base):
+    __tablename__ = "goods_received"
+
+    id = Column(Integer, primary_key=True, index=True)
+    grn_number = Column(String, unique=True, nullable=False)
+    purchase_order_id = Column(
+        Integer,
+        ForeignKey("purchase_orders.id"),
+        nullable=False
+    )
+    received_date = Column(String, nullable=False)
+    status = Column(String, default="received")
+
+    items = relationship(
+        "GoodsReceivedItem",
+        back_populates="goods_received",
+        cascade="all, delete-orphan"
+    )
+
+
+class GoodsReceivedItem(Base):
+    __tablename__ = "goods_received_items"
+
+    id = Column(Integer, primary_key=True, index=True)
+    goods_received_id = Column(
+        Integer,
+        ForeignKey("goods_received.id"),
+        nullable=False
+    )
+    description = Column(String, nullable=False)
+    quantity_received = Column(Float, nullable=False)
+
+    goods_received = relationship(
+        "GoodsReceived",
+        back_populates="items"
+    )
+
+class Invoice(Base):
+    __tablename__ = "invoices"
+
+    id = Column(Integer, primary_key=True, index=True)
+    invoice_number = Column(String, unique=True, nullable=False)
+    supplier_id = Column(Integer, ForeignKey("suppliers.id"), nullable=False)
+    purchase_order_id = Column(
+        Integer,
+        ForeignKey("purchase_orders.id"),
+        nullable=True
+    )
+    invoice_date = Column(String, nullable=False)
+    total_amount = Column(Float, nullable=False)
+    status = Column(String, default="pending")
+
+    items = relationship(
+        "InvoiceItem",
+        back_populates="invoice",
+        cascade="all, delete-orphan"
+    )
+
+
+class InvoiceItem(Base):
+    __tablename__ = "invoice_items"
+
+    id = Column(Integer, primary_key=True, index=True)
+    invoice_id = Column(
+        Integer,
+        ForeignKey("invoices.id"),
+        nullable=False
+    )
+    description = Column(String, nullable=False)
+    quantity = Column(Float, nullable=False)
+    unit_price = Column(Float, nullable=False)
+
+    invoice = relationship(
+        "Invoice",
+        back_populates="items"
+    )
+    
