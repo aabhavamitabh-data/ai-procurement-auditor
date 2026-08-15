@@ -15,4 +15,6 @@ print("\n===== AGENT INVESTIGATION =====\n")
 
 result = investigate_extracted_invoice(invoice_data)
 
-print(result)
+print("\n===== FINAL AUDIT RESULT =====\n")
+
+print(result.model_dump_json(indent=2))

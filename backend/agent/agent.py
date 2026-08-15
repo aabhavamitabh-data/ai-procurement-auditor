@@ -1,7 +1,13 @@
 import os
+from backend.services.guardrails import (
+    apply_financial_guardrails,
+    enforce_decision,
+)
 
 from dotenv import load_dotenv
 from google import genai
+from backend.services.audit_models import AuditResult
+from backend.services.guardrails import apply_financial_guardrails
 
 from backend.agent.tools import (
     get_invoice,
@@ -103,18 +109,122 @@ def investigate_invoice(invoice_number: str):
                 analyze_invoice,
                 search_procurement_knowledge,
             ],
+            "response_mime_type": "application/json",
+            "response_schema": AuditResult,
         },
     )
 
     response = chat.send_message(
-        f"Investigate invoice {invoice_number}. "
-        "Determine whether it should be approved or sent "
-        "for human review."
-    )
+    f"""
+    Investigate this newly uploaded invoice.
 
-    return response.text
+    Extracted invoice information:
+
+    {invoice_data.model_dump_json(indent=2)}
+
+    Use the available procurement tools to investigate it.
+
+    Return a structured audit result containing:
+
+    - invoice_number
+    - decision
+    - risk_level
+    - findings
+    - transactional_evidence
+    - policy_evidence
+    - recommended_action
+
+    For findings, include the type, severity, description,
+    and relevant numerical details.
+
+    Clearly distinguish transactional evidence from
+    organizational policy or contract evidence.
+
+    Do not invent evidence.
+    """
+)
+
+
+    return AuditResult.model_validate_json(response.text)
 
 def investigate_extracted_invoice(invoice_data):
+
+    chat = client.chats.create(
+        model="gemini-2.5-flash",
+        config={
+            "system_instruction": SYSTEM_INSTRUCTION,
+            "tools": [
+                get_invoice,
+                get_purchase_order,
+                get_goods_received,
+                check_duplicate_invoice,
+                analyze_invoice,
+                search_procurement_knowledge,
+            ],
+            "response_mime_type": "application/json",
+            "response_schema": AuditResult,
+        },
+    )
+
+    response = chat.send_message(
+        f"""
+        Investigate this newly uploaded invoice.
+
+        Extracted invoice information:
+
+        {invoice_data.model_dump_json(indent=2)}
+
+        Use the available procurement tools to investigate it.
+
+        Return a structured audit result containing:
+
+        - invoice_number
+        - decision
+        - risk_level
+        - findings
+        - transactional_evidence
+        - policy_evidence
+        - recommended_action
+
+        For findings, include the type, severity, description,
+        and relevant numerical details.
+
+        Clearly distinguish transactional evidence from
+        organizational policy or contract evidence.
+
+        Do not invent evidence.
+        """
+    )
+
+    audit_result = AuditResult.model_validate_json(response.text)
+
+    analysis_for_guardrails = {
+        "status": audit_result.decision,
+        "findings": [
+            {
+                "type": finding.type,
+                "severity": finding.severity,
+                "description": finding.description,
+                **finding.details,
+            }
+            for finding in audit_result.findings
+        ],
+    }
+
+    guardrail_result = apply_financial_guardrails(
+        analysis_for_guardrails
+    )
+
+    audit_result.guardrail_flags = (
+        guardrail_result["guardrail_flags"]
+    )
+
+    audit_result.decision = enforce_decision(
+    audit_result.decision,
+    guardrail_result,
+)
+
+    return audit_result
 
     chat = client.chats.create(
         model="gemini-2.5-flash",

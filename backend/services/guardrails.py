@@ -49,3 +49,12 @@ def apply_financial_guardrails(
         "enforced_status": enforced_status,
         "guardrail_flags": guardrail_flags,
     }
+def enforce_decision(
+    agent_decision: str,
+    guardrail_result: dict,
+) -> str:
+
+    if guardrail_result["guardrail_flags"]:
+        return "HUMAN_REVIEW_REQUIRED"
+
+    return agent_decision
