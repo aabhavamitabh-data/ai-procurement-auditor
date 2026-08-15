@@ -1,4 +1,5 @@
 import os
+from backend.services.audit_logger import save_audit_result
 from backend.services.guardrails import (
     apply_financial_guardrails,
     enforce_decision,
@@ -8,6 +9,7 @@ from dotenv import load_dotenv
 from google import genai
 from backend.services.audit_models import AuditResult
 from backend.services.guardrails import apply_financial_guardrails
+
 
 from backend.agent.tools import (
     get_invoice,
@@ -224,37 +226,7 @@ def investigate_extracted_invoice(invoice_data):
     guardrail_result,
 )
 
+    save_audit_result(audit_result)
+
     return audit_result
 
-    chat = client.chats.create(
-        model="gemini-2.5-flash",
-        config={
-            "system_instruction": SYSTEM_INSTRUCTION,
-            "tools": [
-                get_invoice,
-                get_purchase_order,
-                get_goods_received,
-                check_duplicate_invoice,
-                analyze_invoice,
-                search_procurement_knowledge,
-            ],
-        },
-    )
-
-    response = chat.send_message(
-        f"""
-        Investigate this newly uploaded invoice.
-
-        Extracted invoice information:
-
-        {invoice_data.model_dump_json(indent=2)}
-
-        Use the available procurement tools to verify the
-        invoice against the organization's records.
-
-        Determine whether the invoice should be approved
-        or sent for human review.
-        """
-    )
-
-    return response.text 

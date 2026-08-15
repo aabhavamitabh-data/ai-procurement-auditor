@@ -1,6 +1,8 @@
-from sqlalchemy import Column, Integer, String, Float, ForeignKey
+from sqlalchemy import Column, Integer, String, Float, ForeignKey, Text, DateTime
 from sqlalchemy.orm import relationship
 from backend.database import Base
+from datetime import datetime
+from sqlalchemy import Text
 
 
 class Supplier(Base):
@@ -125,4 +127,15 @@ class InvoiceItem(Base):
         "Invoice",
         back_populates="items"
     )
-    
+class AuditLog(Base):
+    __tablename__ = "audit_logs"
+
+    id = Column(Integer, primary_key=True, index=True)
+    invoice_number = Column(String, nullable=False)
+    decision = Column(String, nullable=False)
+    risk_level = Column(String, nullable=False)
+    findings_json = Column(Text, nullable=False)
+    evidence_json = Column(Text, nullable=False)
+    guardrail_flags_json = Column(Text, nullable=False)
+    recommended_action = Column(Text, nullable=False)
+    created_at = Column(DateTime, default=datetime.utcnow)
