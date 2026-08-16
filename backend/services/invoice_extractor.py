@@ -1,5 +1,12 @@
-from pydantic import BaseModel
+import os
+import time
 from typing import List
+
+from dotenv import load_dotenv
+from google import genai
+
+
+from pydantic import BaseModel
 
 
 class InvoiceItemExtraction(BaseModel):
@@ -16,11 +23,6 @@ class InvoiceExtraction(BaseModel):
     total_amount: float
     items: List[InvoiceItemExtraction]
 
-import os
-
-from dotenv import load_dotenv
-from google import genai
-
 
 load_dotenv()
 
@@ -33,42 +35,68 @@ client = genai.Client(
 
 
 def extract_invoice_from_pdf(pdf_path: str) -> InvoiceExtraction:
+    """
+    Extract structured invoice data from an uploaded PDF.
+
+    This function is intentionally separate from the audit agent.
+    The extractor only extracts information present in the document.
+    It does not make audit decisions.
+    """
+
+    start_time = time.perf_counter()
 
     with open(pdf_path, "rb") as f:
         pdf_bytes = f.read()
 
-    response = client.models.generate_content(
-        model="gemini-2.5-flash",
-        contents=[
-            {
-                "inline_data": {
-                    "mime_type": "application/pdf",
-                    "data": pdf_bytes,
+    try:
+        response = client.models.generate_content(
+            model="gemini-2.5-flash",
+            contents=[
+                {
+                    "inline_data": {
+                        "mime_type": "application/pdf",
+                        "data": pdf_bytes,
+                    }
+                },
+                """
+                Extract the information from this invoice.
+
+                Return only information that is actually present
+                in the document.
+
+                Do not invent missing values.
+
+                Extract:
+                - invoice number
+                - supplier name
+                - purchase order number
+                - invoice date
+                - total amount
+                - every invoice line item
+                - quantity
+                - unit price
+                """,
+            ],
+            config={
+                "response_mime_type": "application/json",
+                "response_schema": InvoiceExtraction,
             },
-            },
-            """
-            Extract the information from this invoice.
+        )
 
-            Return only information that is actually present
-            in the document.
+        extraction = InvoiceExtraction.model_validate_json(
+            response.text
+        )
 
-            Do not invent missing values.
+    except Exception as exc:
+        raise RuntimeError(
+            f"Invoice extraction failed: {exc}"
+        ) from exc
 
-            Extract:
-            - invoice number
-            - supplier name
-            - purchase order number
-            - invoice date
-            - total amount
-            - every invoice line item
-            - quantity
-            - unit price
-            """,
-        ],
-        config={
-            "response_mime_type": "application/json",
-            "response_schema": InvoiceExtraction,
-        },
+    latency = time.perf_counter() - start_time
+
+    print(
+        f"[EXTRACTION] Completed in "
+        f"{latency:.3f}s"
     )
 
-    return InvoiceExtraction.model_validate_json(response.text) 
+    return extraction

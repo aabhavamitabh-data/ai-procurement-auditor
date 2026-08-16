@@ -205,3 +205,12 @@ def search_procurement_knowledge(query: str):
         "query": query,
         "results": results,
     }
+
+TOOL_REGISTRY = {
+    "get_invoice": get_invoice,
+    "get_purchase_order": get_purchase_order,
+    "get_goods_received": get_goods_received,
+    "check_duplicate_invoice": check_duplicate_invoice,
+    "analyze_invoice": analyze_invoice,
+    "search_procurement_knowledge": search_procurement_knowledge,
+}
