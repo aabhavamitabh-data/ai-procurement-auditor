@@ -494,6 +494,36 @@ Choose the safest evidence-supported decision.
         response.text
     )
 
+
+    deterministic_details = {}
+
+    for finding in raw_findings:
+        finding_type = finding.get("type")
+
+        if not finding_type:
+            continue
+
+        details = finding.get("details")
+
+        if isinstance(details, dict) and details:
+            deterministic_details[finding_type] = details
+        else:
+            deterministic_details[finding_type] = {
+                key: value
+                for key, value in finding.items()
+                if key not in {
+                    "type",
+                    "severity",
+                    "description",
+                    "details",
+                }
+            }
+
+    for finding in audit_result.findings:
+        if finding.type in deterministic_details:
+            finding.details = deterministic_details[
+                finding.type
+            ]
     # ---------------------------------------------------------
     # 4. FINANCIAL GUARDRAILS
     # ---------------------------------------------------------
@@ -528,7 +558,9 @@ Choose the safest evidence-supported decision.
     # 5. AUDIT LOG
     # ---------------------------------------------------------
 
-    save_audit_result(audit_result)
+    audit_id = save_audit_result(audit_result)
+
+    audit_result.audit_id = audit_id
 
     # ---------------------------------------------------------
     # 6. LATENCY

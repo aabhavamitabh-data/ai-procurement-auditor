@@ -16,6 +16,7 @@ class AuditEvidence(BaseModel):
 
 
 class AuditResult(BaseModel):
+    audit_id: int | None = None
     invoice_number: str
     decision: str
     risk_level: str

@@ -6,7 +6,7 @@ from backend.agent.agent import investigate_extracted_invoice
 
 
 PDF_PATH = "data/INV-5001_Apex_Electronics.pdf"
-NUM_RUNS = 10
+NUM_RUNS = 30
 
 
 def percentile(values, percentile):
@@ -115,4 +115,5 @@ def main():
 
 if __name__ == "__main__":
     main()
-    
+
+

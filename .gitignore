@@ -7,3 +7,4 @@ __pycache__/
 !.env.example
 *.db
 procurement.db
+procurement-auditor-key.json
