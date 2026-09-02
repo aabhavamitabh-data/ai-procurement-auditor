@@ -17,6 +17,10 @@ from backend.models import (
     AuditLog,
 )
 Base.metadata.create_all(bind=engine)
+if os.getenv("SEED_DEMO_DATA", "").lower() == "true":
+    from backend.seed_demo import seed_demo_data
+    seed_demo_data()
+
 from backend.services.invoice_analyzer import analyze_invoice
 from backend.services.invoice_extractor import extract_invoice_from_pdf
 
