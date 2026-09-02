@@ -9,13 +9,14 @@ import tempfile
 
 from backend.agent.agent import investigate_extracted_invoice
 
-from backend.database import SessionLocal
+from backend.database import SessionLocal,Base,engine
 from backend.models import (
     Invoice,
     PurchaseOrder,
     GoodsReceived,
     AuditLog,
 )
+Base.metadata.create_all(bind=engine)
 from backend.services.invoice_analyzer import analyze_invoice
 from backend.services.invoice_extractor import extract_invoice_from_pdf
 
